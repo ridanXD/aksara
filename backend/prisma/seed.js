@@ -1,8 +1,21 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
 async function main() {
+  const userCount = await prisma.user.count();
+  if (userCount === 0) {
+    const hashedPassword = await bcrypt.hash('rahasia123', 10);
+    await prisma.user.create({
+      data: {
+        nama: 'Ridan Mahasiswa',
+        email: 'ridan@aksara.ac.id',
+        password: hashedPassword,
+      },
+    });
+  }
+
   const count = await prisma.tugas.count();
   if (count === 0) {
     await prisma.tugas.createMany({

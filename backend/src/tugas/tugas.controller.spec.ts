@@ -1,8 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { JwtService } from '@nestjs/jwt';
 import { vi } from 'vitest';
 import { TugasController } from './tugas.controller.js';
 import { TugasService } from './tugas.service.js';
 import { PrismaService } from '../prisma.service.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 
 describe('TugasController', () => {
   let controller: TugasController;
@@ -12,6 +14,13 @@ describe('TugasController', () => {
       controllers: [TugasController],
       providers: [
         TugasService,
+        JwtAuthGuard,
+        {
+          provide: JwtService,
+          useValue: {
+            verifyAsync: vi.fn(),
+          },
+        },
         {
           provide: PrismaService,
           useValue: {

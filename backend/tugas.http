@@ -1,25 +1,51 @@
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "nama": "Budi Santoso",
+  "email": "budi@aksara.ac.id",
+  "password": "password123"
+}
+
+###
+
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "ridan@aksara.ac.id",
+  "password": "rahasia123"
+}
+
+###
+
+GET http://localhost:3000/auth/profile
+Authorization: Bearer {{accessToken}}
+
+###
+
 GET http://localhost:3000/tugas
 
 ###
 
+GET http://localhost:3000/tugas
+Authorization: Bearer {{accessToken}}
+
+###
+
 GET http://localhost:3000/tugas/1
+Authorization: Bearer {{accessToken}}
 
 ###
 
 GET http://localhost:3000/tugas/statistik
-
-###
-
-GET http://localhost:3000/tugas?status=Belum%20Dikerjakan
-
-###
-
-GET http://localhost:3000/tugas/999
+Authorization: Bearer {{accessToken}}
 
 ###
 
 POST http://localhost:3000/tugas
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
   "judul": "Praktikum 4: Dependency Injection",
@@ -33,29 +59,9 @@ Content-Type: application/json
 
 ###
 
-POST http://localhost:3000/tugas
-Content-Type: application/json
-
-{
-  "judul": "Praktikum 4: Dependency Injection",
-  "mataKuliah": "Arsitektur Piranti Lunak",
-  "deadline": "2026-11-20"
-}
-
-###
-
-POST http://localhost:3000/tugas
-Content-Type: application/json
-
-{
-  "judul": "A",
-  "mataKuliah": "Web"
-}
-
-###
-
 PATCH http://localhost:3000/tugas/1
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
   "status": "Sedang Dikerjakan",
@@ -64,17 +70,5 @@ Content-Type: application/json
 
 ###
 
-PATCH http://localhost:3000/tugas/999
-Content-Type: application/json
-
-{
-  "status": "Selesai"
-}
-
-###
-
 DELETE http://localhost:3000/tugas/1
-
-###
-
-DELETE http://localhost:3000/tugas/999
+Authorization: Bearer {{accessToken}}
