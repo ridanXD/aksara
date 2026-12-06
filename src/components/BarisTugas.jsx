@@ -1,17 +1,19 @@
-function BarisTugas({ tugas, onHapus, onUbahStatus }) {
-  let warna = 'black'
-  if (tugas.status === 'Belum Dikerjakan') {
-    warna = 'red'
-  } else if (tugas.status === 'Sedang Dikerjakan') {
-    warna = 'orange'
-  } else if (tugas.status === 'Selesai') {
-    warna = 'green'
-  }
+import { memo } from 'react'
 
-  const nextStatusMap = {
-    'Belum Dikerjakan': 'Sedang Dikerjakan',
-    'Sedang Dikerjakan': 'Selesai',
-    'Selesai': 'Belum Dikerjakan'
+const nextStatusMap = {
+  'Belum Dikerjakan': 'Sedang Dikerjakan',
+  'Sedang Dikerjakan': 'Selesai',
+  'Selesai': 'Belum Dikerjakan'
+}
+
+const BarisTugas = memo(function BarisTugas({ tugas, onHapus, onUbahStatus }) {
+  let warna = '#222222'
+  if (tugas.status === 'Belum Dikerjakan') {
+    warna = '#c0392b'
+  } else if (tugas.status === 'Sedang Dikerjakan') {
+    warna = '#b75c09'
+  } else if (tugas.status === 'Selesai') {
+    warna = '#1e8449'
   }
 
   const handleNextStatus = () => {
@@ -32,7 +34,7 @@ function BarisTugas({ tugas, onHapus, onUbahStatus }) {
           className="btn-ubah-status"
           onClick={handleNextStatus}
           style={{
-            backgroundColor: '#3498db',
+            backgroundColor: '#2471a3',
             color: 'white',
             border: 'none',
             borderRadius: '3px',
@@ -49,7 +51,7 @@ function BarisTugas({ tugas, onHapus, onUbahStatus }) {
           className="btn-hapus"
           onClick={() => onHapus(tugas.id)}
           style={{
-            backgroundColor: '#e74c3c',
+            backgroundColor: '#c0392b',
             color: 'white',
             border: 'none',
             borderRadius: '3px',
@@ -63,6 +65,6 @@ function BarisTugas({ tugas, onHapus, onUbahStatus }) {
       </td>
     </tr>
   )
-}
+})
 
 export default BarisTugas

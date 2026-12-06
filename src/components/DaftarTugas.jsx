@@ -1,21 +1,42 @@
-import { useState } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
 import BarisTugas from './BarisTugas.jsx'
 import FormTugas from './FormTugas.jsx'
 import RingkasanTugas from './RingkasanTugas.jsx'
+import { filterDanCariTugas } from '../utils/tugasUtils.js'
+import { useDebounce } from '../utils/useDebounce.js'
+
+const UKURAN_HALAMAN = 5
 
 function DaftarTugas({ dataTugas, onTambahTugas, onHapusTugas, onUbahStatus, notif }) {
   const [showForm, setShowForm] = useState(false)
   const [filterStatus, setFilterStatus] = useState('Semua')
+  const [kataKunci, setKataKunci] = useState('')
+  const [batasTampil, setBatasTampil] = useState(UKURAN_HALAMAN)
 
-  const tugasTerfilter = dataTugas.filter((tugas) => {
-    if (filterStatus === 'Semua') return true
-    return tugas.status === filterStatus
-  })
+  const kataKunciDebounced = useDebounce(kataKunci, 250)
 
-  const handleSimpanTugas = (tugasBaru) => {
+  useEffect(() => {
+    setBatasTampil(UKURAN_HALAMAN)
+  }, [filterStatus, kataKunciDebounced])
+
+  const tugasTerfilter = useMemo(
+    () => filterDanCariTugas(dataTugas, filterStatus, kataKunciDebounced),
+    [dataTugas, filterStatus, kataKunciDebounced]
+  )
+
+  const tugasDitampilkan = useMemo(
+    () => tugasTerfilter.slice(0, batasTampil),
+    [tugasTerfilter, batasTampil]
+  )
+
+  const handleSimpanTugas = useCallback((tugasBaru) => {
     onTambahTugas(tugasBaru)
     setShowForm(false)
-  }
+  }, [onTambahTugas])
+
+  const handleMuatLebihBanyak = useCallback(() => {
+    setBatasTampil((prev) => prev + UKURAN_HALAMAN)
+  }, [])
 
   return (
     <section id="tugas-mendatang">
@@ -37,31 +58,52 @@ function DaftarTugas({ dataTugas, onTambahTugas, onHapusTugas, onUbahStatus, not
         </div>
       )}
 
-      <div style={{ marginBottom: '15px' }}>
+      <div className="tugas-toolbar" style={{ marginBottom: '15px', display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
         <button
           type="button"
           id="btn-toggle-tambah"
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => setShowForm((prev) => !prev)}
+          style={{ marginRight: 0 }}
         >
           + Tambah Tugas
         </button>
-        <label
-          htmlFor="filter-status"
-          style={{ display: 'inline', marginLeft: '10px', marginRight: '5px' }}
-        >
-          Filter Status:
-        </label>
-        <select
-          id="filter-status"
-          style={{ width: 'auto', display: 'inline-block' }}
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-        >
-          <option value="Semua">Semua</option>
-          <option value="Belum Dikerjakan">Belum Dikerjakan</option>
-          <option value="Sedang Dikerjakan">Sedang Dikerjakan</option>
-          <option value="Selesai">Selesai</option>
-        </select>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <label
+            htmlFor="filter-status"
+            style={{ display: 'inline', marginBottom: 0 }}
+          >
+            Filter Status:
+          </label>
+          <select
+            id="filter-status"
+            style={{ width: 'auto', display: 'inline-block' }}
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+          >
+            <option value="Semua">Semua</option>
+            <option value="Belum Dikerjakan">Belum Dikerjakan</option>
+            <option value="Sedang Dikerjakan">Sedang Dikerjakan</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '1 1 200px' }}>
+          <label
+            htmlFor="cari-tugas"
+            style={{ display: 'inline', marginBottom: 0 }}
+          >
+            Cari:
+          </label>
+          <input
+            type="text"
+            id="cari-tugas"
+            placeholder="Cari judul atau mata kuliah..."
+            value={kataKunci}
+            onChange={(e) => setKataKunci(e.target.value)}
+            style={{ minWidth: '160px' }}
+          />
+        </div>
       </div>
 
       {showForm && (
@@ -85,14 +127,14 @@ function DaftarTugas({ dataTugas, onTambahTugas, onHapusTugas, onUbahStatus, not
           </tr>
         </thead>
         <tbody id="tabel-tugas">
-          {tugasTerfilter.length === 0 ? (
+          {tugasDitampilkan.length === 0 ? (
             <tr>
-              <td colSpan="5" style={{ textAlign: 'center', padding: '15px', color: '#777' }}>
+              <td colSpan="5" style={{ textAlign: 'center', padding: '15px', color: '#596566' }}>
                 Belum ada data tugas
               </td>
             </tr>
           ) : (
-            tugasTerfilter.map((tugas) => (
+            tugasDitampilkan.map((tugas) => (
               <BarisTugas
                 key={tugas.id}
                 tugas={tugas}
@@ -103,6 +145,18 @@ function DaftarTugas({ dataTugas, onTambahTugas, onHapusTugas, onUbahStatus, not
           )}
         </tbody>
       </table>
+
+      {tugasTerfilter.length > batasTampil && (
+        <div style={{ marginTop: '12px', textAlign: 'center' }}>
+          <button
+            type="button"
+            id="btn-muat-lebih"
+            onClick={handleMuatLebihBanyak}
+          >
+            Muat Lebih Banyak ({tugasDitampilkan.length} dari {tugasTerfilter.length})
+          </button>
+        </div>
+      )}
     </section>
   )
 }

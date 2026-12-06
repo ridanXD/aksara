@@ -1,13 +1,14 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import Header from './components/Header.jsx'
 import AuthSection from './components/AuthSection.jsx'
-import KursusSaatIni from './components/KursusSaatIni.jsx'
-import DaftarTugas from './components/DaftarTugas.jsx'
-import RingkasanKehadiran from './components/RingkasanKehadiran.jsx'
-import NilaiTerbaru from './components/NilaiTerbaru.jsx'
-import KutipanMotivasi from './components/KutipanMotivasi.jsx'
 import Footer from './components/Footer.jsx'
 import './App.css'
+
+const KursusSaatIni = lazy(() => import('./components/KursusSaatIni.jsx'))
+const DaftarTugas = lazy(() => import('./components/DaftarTugas.jsx'))
+const RingkasanKehadiran = lazy(() => import('./components/RingkasanKehadiran.jsx'))
+const NilaiTerbaru = lazy(() => import('./components/NilaiTerbaru.jsx'))
+const KutipanMotivasi = lazy(() => import('./components/KutipanMotivasi.jsx'))
 
 const API_ORIGIN = 'http://localhost:3000'
 const API_BASE = `${API_ORIGIN}/tugas`
@@ -77,15 +78,15 @@ function App() {
     }
   }, [token, muatDataTugas])
 
-  const handleLoginSuccess = (accessToken, userData) => {
+  const handleLoginSuccess = useCallback((accessToken, userData) => {
     localStorage.setItem('aksara_token', accessToken)
     localStorage.setItem('aksara_user', JSON.stringify(userData))
     setToken(accessToken)
     setUser(userData)
     tampilkanNotif(`Selamat datang, ${userData.nama}!`)
-  }
+  }, [tampilkanNotif])
 
-  const handleTambahTugas = async (tugasBaru) => {
+  const handleTambahTugas = useCallback(async (tugasBaru) => {
     try {
       const res = await fetch(API_BASE, {
         method: 'POST',
@@ -113,9 +114,9 @@ function App() {
     } catch {
       tampilkanNotif('Gagal mengirim data ke backend')
     }
-  }
+  }, [token, handleLogout, tampilkanNotif])
 
-  const handleUbahStatus = async (id, statusBaru) => {
+  const handleUbahStatus = useCallback(async (id, statusBaru) => {
     try {
       const res = await fetch(`${API_BASE}/${id}`, {
         method: 'PATCH',
@@ -141,9 +142,9 @@ function App() {
     } catch {
       tampilkanNotif('Gagal memperbarui status di backend')
     }
-  }
+  }, [token, handleLogout, tampilkanNotif])
 
-  const handleHapusTugas = async (id) => {
+  const handleHapusTugas = useCallback(async (id) => {
     try {
       const res = await fetch(`${API_BASE}/${id}`, {
         method: 'DELETE',
@@ -164,32 +165,34 @@ function App() {
     } catch {
       tampilkanNotif('Gagal menghapus tugas dari backend')
     }
-  }
+  }, [token, handleLogout, tampilkanNotif])
 
   return (
     <div>
       <Header user={user} onLogout={handleLogout} />
       <main>
-        {!token ? (
-          <AuthSection
-            apiOrigin={API_ORIGIN}
-            onLoginSuccess={handleLoginSuccess}
-          />
-        ) : (
-          <>
-            <KursusSaatIni />
-            <DaftarTugas
-              dataTugas={dataTugas}
-              onTambahTugas={handleTambahTugas}
-              onHapusTugas={handleHapusTugas}
-              onUbahStatus={handleUbahStatus}
-              notif={notif}
+        <Suspense fallback={<p style={{ textAlign: 'center', padding: '20px' }}>Memuat halaman...</p>}>
+          {!token ? (
+            <AuthSection
+              apiOrigin={API_ORIGIN}
+              onLoginSuccess={handleLoginSuccess}
             />
-            <RingkasanKehadiran />
-            <NilaiTerbaru />
-            <KutipanMotivasi />
-          </>
-        )}
+          ) : (
+            <>
+              <KursusSaatIni />
+              <DaftarTugas
+                dataTugas={dataTugas}
+                onTambahTugas={handleTambahTugas}
+                onHapusTugas={handleHapusTugas}
+                onUbahStatus={handleUbahStatus}
+                notif={notif}
+              />
+              <RingkasanKehadiran />
+              <NilaiTerbaru />
+              <KutipanMotivasi />
+            </>
+          )}
+        </Suspense>
       </main>
       <Footer />
     </div>

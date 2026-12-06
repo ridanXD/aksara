@@ -154,7 +154,7 @@ function AuthSection({ apiOrigin, onLoginSuccess }) {
       </form>
 
       {mode === 'login' && (
-        <p style={{ marginTop: '12px', fontSize: '13px', color: '#7f8c8d' }}>
+        <p style={{ marginTop: '12px', fontSize: '13px', color: '#596566' }}>
           Akun bawaan: <strong>ridan@aksara.ac.id</strong> / <strong>rahasia123</strong>
         </p>
       )}

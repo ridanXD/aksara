@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { validasiFormTugas } from '../utils/tugasUtils.js'
 
 function FormTugas({ onTambahTugas, onBatal }) {
   const [kursus, setKursus] = useState('')
@@ -7,24 +8,26 @@ function FormTugas({ onTambahTugas, onBatal }) {
   const [status, setStatus] = useState('Belum Dikerjakan')
   const [prioritas, setPrioritas] = useState('Sedang')
   const [estimasiJam, setEstimasiJam] = useState(2)
+  const [errorMsg, setErrorMsg] = useState('')
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!kursus.trim() || !nama.trim() || !deadline.trim()) {
-      alert('Semua field wajib harus diisi!')
+    const hasil = validasiFormTugas({
+      kursus,
+      nama,
+      deadline,
+      status,
+      prioritas,
+      estimasiJam
+    })
+
+    if (!hasil.valid) {
+      setErrorMsg(hasil.errors.join(', '))
       return
     }
 
-    const tugasBaru = {
-      judul: nama.trim(),
-      mataKuliah: kursus.trim(),
-      deadline: deadline.trim(),
-      status: status,
-      prioritas: prioritas,
-      estimasiJam: Number(estimasiJam) || 2
-    }
-
-    onTambahTugas(tugasBaru)
+    setErrorMsg('')
+    onTambahTugas(hasil.data)
     setKursus('')
     setNama('')
     setDeadline('')
@@ -45,6 +48,15 @@ function FormTugas({ onTambahTugas, onBatal }) {
       }}
     >
       <h3>Tambah Tugas Baru</h3>
+      {errorMsg && (
+        <div
+          id="form-tugas-error"
+          className="auth-alert auth-error"
+          role="alert"
+        >
+          {errorMsg}
+        </div>
+      )}
       <form id="form-tambah-tugas" onSubmit={handleSubmit}>
         <div>
           <label htmlFor="input-kursus">Mata Kuliah / Kursus</label>
@@ -71,7 +83,7 @@ function FormTugas({ onTambahTugas, onBatal }) {
           <input
             type="text"
             id="input-deadline"
-            placeholder="Contoh: 2026-11-20"
+            placeholder="Contoh: 2026-12-20"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
           />

@@ -5,5 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173
+  },
+  test: {
+    include: ['src/**/*.test.{js,jsx,ts,tsx}']
   }
 })

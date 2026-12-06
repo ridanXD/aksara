@@ -100,7 +100,7 @@ caption {
   font-weight: bold;
   margin-bottom: 8px;
   text-align: left;
-  color: #7f8c8d;
+  color: #596566;
   font-size: 13px;
 }
 
@@ -160,11 +160,11 @@ button:hover {
 }
 
 #btn-batal-tambah {
-  background-color: #95a5a6;
+  background-color: #5d6d7e;
 }
 
 #btn-batal-tambah:hover {
-  background-color: #7f8c8d;
+  background-color: #4a5866;
 }
 
 main ul {
@@ -275,7 +275,7 @@ footer {
 }
 
 .btn-nav-logout {
-  background-color: #e74c3c;
+  background-color: #c0392b;
   color: #fff;
   padding: 5px 12px;
   font-size: 13px;
@@ -283,5 +283,5 @@ footer {
 }
 
 .btn-nav-logout:hover {
-  background-color: #c0392b;
+  background-color: #a93226;
 }
