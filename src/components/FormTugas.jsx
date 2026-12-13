@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { validasiFormTugas } from '../utils/tugasUtils.js'
 
-function FormTugas({ onTambahTugas, onBatal }) {
+function FormTugas({ token, onTambahTugas, onBatal }) {
   const [kursus, setKursus] = useState('')
   const [nama, setNama] = useState('')
   const [deadline, setDeadline] = useState('')
@@ -9,8 +9,40 @@ function FormTugas({ onTambahTugas, onBatal }) {
   const [prioritas, setPrioritas] = useState('Sedang')
   const [estimasiJam, setEstimasiJam] = useState(2)
   const [errorMsg, setErrorMsg] = useState('')
+  const [deskripsi, setDeskripsi] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
+  const [draftNotice, setDraftNotice] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleBuatDraf = async () => {
+    setErrorMsg('')
+    setDraftNotice('')
+    setAiLoading(true)
+    try {
+      const res = await fetch('http://localhost:3000/ai/draf-tugas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ deskripsi })
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setErrorMsg(Array.isArray(data.message) ? data.message.join(', ') : data.message || 'Gagal membuat draf AI')
+        return
+      }
+      setKursus(data.mataKuliah)
+      setNama(data.judul)
+      setDeadline(data.deadline)
+      setStatus(data.status)
+      setPrioritas(data.prioritas)
+      setEstimasiJam(data.estimasiJam)
+      setDraftNotice('Draf AI terisi. Periksa semua kolom, lalu tekan Simpan jika sudah benar. Belum ada data yang disimpan.')
+    } catch {
+      setErrorMsg('Layanan AI tidak dapat dihubungi. Coba lagi nanti.')
+    } finally {
+      setAiLoading(false)
+    }
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
     const hasil = validasiFormTugas({
       kursus,
@@ -27,7 +59,8 @@ function FormTugas({ onTambahTugas, onBatal }) {
     }
 
     setErrorMsg('')
-    onTambahTugas(hasil.data)
+    const berhasil = await onTambahTugas(hasil.data)
+    if (!berhasil) return
     setKursus('')
     setNama('')
     setDeadline('')
@@ -48,6 +81,22 @@ function FormTugas({ onTambahTugas, onBatal }) {
       }}
     >
       <h3>Tambah Tugas Baru</h3>
+      <div className="ai-draft-box">
+        <label htmlFor="input-deskripsi-ai">Deskripsi tugas untuk AI</label>
+        <textarea
+          id="input-deskripsi-ai"
+          rows="3"
+          maxLength="1000"
+          placeholder="Contoh: Buat presentasi AI untuk Sistem Informasi, tenggat 2026-12-20"
+          value={deskripsi}
+          onChange={(e) => setDeskripsi(e.target.value)}
+        />
+        <button type="button" id="btn-draf-ai" disabled={aiLoading || deskripsi.trim().length < 10} onClick={handleBuatDraf}>
+          {aiLoading ? 'Membuat draf...' : 'Buat Draf dengan AI'}
+        </button>
+        <p>Draf AI tidak tersimpan otomatis. Anda dapat mengubah semua kolom sebelum menekan Simpan.</p>
+      </div>
+      {draftNotice && <div className="auth-alert auth-success" role="status">{draftNotice}</div>}
       {errorMsg && (
         <div
           id="form-tugas-error"

@@ -285,3 +285,25 @@ footer {
 .btn-nav-logout:hover {
   background-color: #a93226;
 }
+
+.ai-draft-box {
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid #b8d5eb;
+  border-radius: 6px;
+  background: #edf7ff;
+}
+
+.ai-draft-box textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 7px 0 10px;
+  padding: 9px;
+  font: inherit;
+}
+
+.ai-draft-box p {
+  margin: 8px 0 0;
+  font-size: 13px;
+}

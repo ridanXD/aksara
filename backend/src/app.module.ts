@@ -5,6 +5,7 @@ import { AppService } from './app.service.js';
 import { TugasModule } from './tugas/tugas.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { PrismaService } from './prisma.service.js';
+import { AiModule } from './ai/ai.module.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { PrismaService } from './prisma.service.js';
     ]),
     AuthModule,
     TugasModule,
+    AiModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

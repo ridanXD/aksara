@@ -98,7 +98,7 @@ function App() {
       })
       if (res.status === 401) {
         handleLogout()
-        return
+        return false
       }
       if (!res.ok) {
         const errData = await res.json()
@@ -106,13 +106,15 @@ function App() {
           ? errData.message.join(', ')
           : errData.message || 'Gagal menambahkan tugas'
         tampilkanNotif(`Error: ${errMsg}`)
-        return
+        return false
       }
       const data = await res.json()
       setDataTugas((prev) => [...prev, data])
       tampilkanNotif('Tugas baru berhasil ditambahkan!')
+      return true
     } catch {
       tampilkanNotif('Gagal mengirim data ke backend')
+      return false
     }
   }, [token, handleLogout, tampilkanNotif])
 
@@ -181,6 +183,7 @@ function App() {
             <>
               <KursusSaatIni />
               <DaftarTugas
+                token={token}
                 dataTugas={dataTugas}
                 onTambahTugas={handleTambahTugas}
                 onHapusTugas={handleHapusTugas}

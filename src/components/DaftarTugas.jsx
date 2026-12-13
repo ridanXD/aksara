@@ -7,7 +7,7 @@ import { useDebounce } from '../utils/useDebounce.js'
 
 const UKURAN_HALAMAN = 5
 
-function DaftarTugas({ dataTugas, onTambahTugas, onHapusTugas, onUbahStatus, notif }) {
+function DaftarTugas({ token, dataTugas, onTambahTugas, onHapusTugas, onUbahStatus, notif }) {
   const [showForm, setShowForm] = useState(false)
   const [filterStatus, setFilterStatus] = useState('Semua')
   const [kataKunci, setKataKunci] = useState('')
@@ -29,9 +29,10 @@ function DaftarTugas({ dataTugas, onTambahTugas, onHapusTugas, onUbahStatus, not
     [tugasTerfilter, batasTampil]
   )
 
-  const handleSimpanTugas = useCallback((tugasBaru) => {
-    onTambahTugas(tugasBaru)
-    setShowForm(false)
+  const handleSimpanTugas = useCallback(async (tugasBaru) => {
+    const berhasil = await onTambahTugas(tugasBaru)
+    if (berhasil) setShowForm(false)
+    return berhasil
   }, [onTambahTugas])
 
   const handleMuatLebihBanyak = useCallback(() => {
@@ -108,6 +109,7 @@ function DaftarTugas({ dataTugas, onTambahTugas, onHapusTugas, onUbahStatus, not
 
       {showForm && (
         <FormTugas
+          token={token}
           onTambahTugas={handleSimpanTugas}
           onBatal={() => setShowForm(false)}
         />
