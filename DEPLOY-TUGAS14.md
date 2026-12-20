@@ -1,5 +1,8 @@
 # Deployment tugas 14 (panduan teknis, bukan laporan)
 
+Jika Render meminta verifikasi pembayaran, gunakan jalur
+[`DEPLOY-VERCEL-NEON.md`](DEPLOY-VERCEL-NEON.md) sebagai alternatif.
+
 Frontend React ditayangkan di Vercel. Backend NestJS dan PostgreSQL disiapkan
 melalui Render Blueprint (`render.yaml`) dari branch `tugas14`. Blueprint
 **tidak membuat frontend kedua**. Belum ada URL backend publik yang dapat
