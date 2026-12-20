@@ -15,7 +15,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.use(helmet({
     contentSecurityPolicy: {
-      directives: { 'connect-src': ["'self'", 'https://api-aksara.m1sec.my.id'] },
+      directives: { 'connect-src': ["'self'", 'https://api-aksara.m1sec.my.id', 'https://dummyjson.com'] },
     },
   }));
   const publicDirectory = join(process.cwd(), 'public');
