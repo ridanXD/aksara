@@ -63,7 +63,7 @@ export class AiService {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'llama-3.1-8b-instant',
+          model: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
           temperature: 0,
           max_tokens: 300,
           response_format: { type: 'json_object' },
