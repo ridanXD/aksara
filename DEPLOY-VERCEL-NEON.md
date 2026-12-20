@@ -1,5 +1,12 @@
 # Alternatif tanpa Render: frontend + backend Vercel, database Neon
 
+Neon project `red-morning-95487828` dalam organisasi
+`org-small-butterfly-88431893` sudah ditautkan melalui Neon CLI pada branch
+`production`. Dua migrasi Prisma sudah diterapkan dan tabel `users` serta
+`tugas` berhasil dibaca. Kredensial tetap hanya berada pada file env lokal
+yang diabaikan Git; project backend Vercel belum otomatis menerima variabel
+tersebut.
+
 Gunakan **dua project Vercel terpisah** dari repo dan branch `tugas14` yang
 sama. Project frontend memakai root directory `./` (Vite). Project backend
 memakai root directory `backend` (NestJS). Database production adalah
