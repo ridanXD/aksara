@@ -1,0 +1,13 @@
+.git
+.neon
+.env
+.env.*
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+docs
+playwright
+legacy-week5
+README.md
