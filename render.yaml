@@ -20,18 +20,6 @@ services:
         sync: false
       - key: FRONTEND_ORIGIN
         sync: false
-  - type: web
-    name: aksara-pekan14-web
-    runtime: static
-    buildCommand: npm ci --include=dev && npm run build
-    staticPublishPath: dist
-    envVars:
-      - key: VITE_API_URL
-        sync: false
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
 databases:
   - name: aksara-pekan14-db
     plan: free

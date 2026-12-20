@@ -1,9 +1,9 @@
 # Deployment tugas 14 (panduan teknis, bukan laporan)
 
-Kode ini disiapkan untuk Render Blueprint (`render.yaml`) dari branch `tugas14`.
-Blueprint mendefinisikan static site React, web service NestJS, dan Render
-PostgreSQL. **Belum ada URL publik yang dapat diklaim aktif sebelum Blueprint
-dibuat dan diuji di akun Render.**
+Frontend React ditayangkan di Vercel. Backend NestJS dan PostgreSQL disiapkan
+melalui Render Blueprint (`render.yaml`) dari branch `tugas14`. Blueprint
+**tidak membuat frontend kedua**. Belum ada URL backend publik yang dapat
+diklaim aktif sebelum Blueprint dibuat dan diuji di akun Render.
 
 ## Variabel yang perlu diisi di dashboard
 
@@ -12,33 +12,40 @@ dibuat dan diuji di akun Render.**
 | Backend | `DATABASE_URL` | Otomatis dari Render PostgreSQL |
 | Backend | `JWT_SECRET` | Otomatis acak dari Blueprint |
 | Backend | `GROQ_API_KEY` | API key Groq milik Anda; rahasia, jangan taruh di frontend/repo |
-| Backend | `FRONTEND_ORIGIN` | Origin HTTPS static site yang **tepat**, tanpa slash akhir |
-| Frontend | `VITE_API_URL` | URL HTTPS web service backend, tanpa slash akhir |
+| Backend (Render) | `FRONTEND_ORIGIN` | URL HTTPS frontend Vercel yang **tepat**, tanpa slash akhir |
+| Frontend (Vercel) | `VITE_API_URL` | URL HTTPS web service backend Render, tanpa slash akhir |
 
-`FRONTEND_ORIGIN` dan `VITE_API_URL` memakai `sync: false` karena URL
-akhir perlu dikonfirmasi setelah resource dibuat. Jika Render menambahkan
-sufiks pada nama domain, perbarui kedua variabel dengan URL **aktual** lalu
-redeploy kedua layanan. `VITE_API_URL` masuk ke bundle browser saat build;
-ia bukan tempat untuk menyimpan secret. Build frontend sengaja gagal jika
-variabel ini tidak diisi.
+`FRONTEND_ORIGIN` di Render memakai `sync: false`; isi dengan domain
+Vercel yang aktual. `VITE_API_URL` harus diatur pada Vercel Project Settings
+> Environment Variables dan dipilih untuk environment deployment yang
+digunakan. Nilainya masuk ke bundle browser saat build; ia bukan tempat
+menyimpan secret. Build frontend sengaja gagal jika variabel ini tidak diisi.
+Setelah mengubahnya, redeploy frontend Vercel.
 
 ## Urutan deploy
 
-1. Di Render, buat **Blueprint** dari repo `ridanXD/aksara`, branch
-   `tugas14`, file `render.yaml`. Periksa plan yang dipilih sebelum
-   menyetujui pembuatan resource.
-2. Isi nilai `sync: false` di dashboard. Gunakan domain aktual backend dan
-   frontend untuk kedua variabel origin/URL. Perbarui dan redeploy jika
-   URL awal belum diketahui saat pembuatan.
-3. Backend menjalankan `prisma migrate deploy` sebelum proses server.
+1. Catat URL frontend Vercel yang akan dipakai. Pastikan project terhubung
+   ke repo `ridanXD/aksara`, root directory repo (`.`), framework Vite,
+   build command `npm run build`, output directory `dist`. Jangan
+   redeploy commit `tugas14` sebelum `VITE_API_URL` terisi. Jika
+   `tugas14` adalah Preview Deployment, atur variabel untuk Preview;
+   jika ingin Production Deployment, atur production branch di Vercel ke
+   `tugas14` dan variabel untuk Production.
+2. Di Render, buat **Blueprint** dari repo yang sama, branch `tugas14`,
+   file `render.yaml`. Periksa plan sebelum menyetujui resource.
+   Isi `GROQ_API_KEY` dan `FRONTEND_ORIGIN` (URL frontend Vercel) saat diminta.
+3. Setelah backend selesai dibuat, salin URL backend yang aktual ke variabel
+   `VITE_API_URL` pada Vercel, lalu redeploy frontend. Jika domain Vercel
+   berubah, perbarui `FRONTEND_ORIGIN` di Render dan redeploy backend.
+4. Backend menjalankan `prisma migrate deploy` sebelum proses server.
    Ini mengaplikasikan migrasi yang **sudah di-commit**, bukan membuat
    migrasi baru atau memakai `db push` di production. Di lokal, perubahan
    skema dapat dibuat dengan `prisma migrate dev`.
-4. Buka URL backend (`/` harus HTTP 200), lalu URL frontend. Daftar akun
+5. Buka URL backend (`/` harus HTTP 200), lalu URL frontend. Daftar akun
    baru, login, tambah tugas, dan gunakan tombol **Buat Draf dengan AI**.
    Jangan gunakan tangkapan layar lokal atau respons API yang di-mock
    sebagai bukti production.
-5. Buka DevTools > Network di domain frontend, ulangi permintaan AI, dan
+6. Buka DevTools > Network di domain frontend, ulangi permintaan AI, dan
    periksa `OPTIONS`/`POST` lintas origin. Respons backend harus memiliki
    `Access-Control-Allow-Origin` yang sama persis dengan domain frontend.
    Simpan tangkapan layar aplikasi dan Network untuk laporan Anda sendiri.
