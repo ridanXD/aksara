@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import Header from './components/Header.jsx'
 import AuthSection from './components/AuthSection.jsx'
 import Footer from './components/Footer.jsx'
+import { API_ORIGIN } from './config.js'
 import './App.css'
 
 const KursusSaatIni = lazy(() => import('./components/KursusSaatIni.jsx'))
@@ -10,7 +11,6 @@ const RingkasanKehadiran = lazy(() => import('./components/RingkasanKehadiran.js
 const NilaiTerbaru = lazy(() => import('./components/NilaiTerbaru.jsx'))
 const KutipanMotivasi = lazy(() => import('./components/KutipanMotivasi.jsx'))
 
-const API_ORIGIN = 'http://localhost:3000'
 const API_BASE = `${API_ORIGIN}/tugas`
 
 function App() {

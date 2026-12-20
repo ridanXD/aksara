@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { validasiFormTugas } from '../utils/tugasUtils.js'
+import { API_ORIGIN } from '../config.js'
 
 function FormTugas({ token, onTambahTugas, onBatal }) {
   const [kursus, setKursus] = useState('')
@@ -18,7 +19,7 @@ function FormTugas({ token, onTambahTugas, onBatal }) {
     setDraftNotice('')
     setAiLoading(true)
     try {
-      const res = await fetch('http://localhost:3000/ai/draf-tugas', {
+      const res = await fetch(`${API_ORIGIN}/ai/draf-tugas`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ deskripsi })

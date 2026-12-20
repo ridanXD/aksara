@@ -5,11 +5,17 @@ import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { PrismaService } from '../prisma.service.js';
 
+function jwtSecret(): string {
+  const value = process.env.JWT_SECRET?.trim();
+  if (!value) throw new Error('JWT_SECRET wajib diatur');
+  return value;
+}
+
 @Module({
   imports: [
     JwtModule.register({
       global: true,
-      secret: process.env.JWT_SECRET || 'aksara-jwt-secret-key-2026',
+      secret: jwtSecret(),
       signOptions: {
         expiresIn: '1h',
       },
