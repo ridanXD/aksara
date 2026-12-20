@@ -12,11 +12,12 @@ diklaim aktif sebelum Blueprint dibuat dan diuji di akun Render.
 | Backend | `DATABASE_URL` | Otomatis dari Render PostgreSQL |
 | Backend | `JWT_SECRET` | Otomatis acak dari Blueprint |
 | Backend | `GROQ_API_KEY` | API key Groq milik Anda; rahasia, jangan taruh di frontend/repo |
-| Backend (Render) | `FRONTEND_ORIGIN` | URL HTTPS frontend Vercel yang **tepat**, tanpa slash akhir |
+| Backend (Render) | `FRONTEND_ORIGIN` | `https://aksaralms.vercel.app` (sudah diisi di Blueprint) |
 | Frontend (Vercel) | `VITE_API_URL` | URL HTTPS web service backend Render, tanpa slash akhir |
 
-`FRONTEND_ORIGIN` di Render memakai `sync: false`; isi dengan domain
-Vercel yang aktual. `VITE_API_URL` harus diatur pada Vercel Project Settings
+`FRONTEND_ORIGIN` di Render sudah berisi domain Vercel yang diberikan.
+Jika domain frontend berubah, perbarui nilainya. `VITE_API_URL` harus
+diatur pada Vercel Project Settings
 > Environment Variables dan dipilih untuk environment deployment yang
 digunakan. Nilainya masuk ke bundle browser saat build; ia bukan tempat
 menyimpan secret. Build frontend sengaja gagal jika variabel ini tidak diisi.
@@ -33,7 +34,7 @@ Setelah mengubahnya, redeploy frontend Vercel.
    `tugas14` dan variabel untuk Production.
 2. Di Render, buat **Blueprint** dari repo yang sama, branch `tugas14`,
    file `render.yaml`. Periksa plan sebelum menyetujui resource.
-   Isi `GROQ_API_KEY` dan `FRONTEND_ORIGIN` (URL frontend Vercel) saat diminta.
+   Isi `GROQ_API_KEY` saat diminta; `FRONTEND_ORIGIN` sudah disetel.
 3. Setelah backend selesai dibuat, salin URL backend yang aktual ke variabel
    `VITE_API_URL` pada Vercel, lalu redeploy frontend. Jika domain Vercel
    berubah, perbarui `FRONTEND_ORIGIN` di Render dan redeploy backend.

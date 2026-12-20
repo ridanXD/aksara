@@ -19,7 +19,7 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: FRONTEND_ORIGIN
-        sync: false
+        value: https://aksaralms.vercel.app
 databases:
   - name: aksara-pekan14-db
     plan: free
